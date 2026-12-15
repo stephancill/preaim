@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preaim</title>
+<meta name="description" content="Guess where the enemy peeks, in clips from real Counter-Strike 2 matchmaking.">
+<meta name="theme-color" content="#111111">
+<meta property="og:title" content="Preaim">
+<meta property="og:description" content="Guess where the enemy peeks, in clips from real Counter-Strike 2 matchmaking.">
+<meta property="og:image" content="https://preaim.stupidtech.net/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #111; color: #eee; font: 16px/1.4 system-ui, sans-serif; }
+  main { width: min(100vw, calc((100dvh - 9.5rem) * 16 / 9)); margin: 0 auto; }
+  header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem; min-height: 2rem; }
+  #stage { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; touch-action: manipulation; }
+  #stage.aim { cursor: crosshair; }
+  video, svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  video[hidden] { display: none; }
+  svg { pointer-events: none; }
+  #callout { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); padding: .3rem .8rem; background: #000b; font-size: clamp(1rem, 2.2vw, 1.5rem); font-weight: 600; white-space: nowrap; pointer-events: none; }
+  #callout:empty { display: none; }
+  #verdict { position: absolute; inset: auto 0 12%; text-align: center; font-size: clamp(1.5rem, 5vw, 3.5rem); font-weight: 800; text-shadow: 0 2px 12px #000; pointer-events: none; }
+  #verdict:empty { display: none; }
+  .headshot { color: #fbbf24; } .close { color: #4ade80; } .near { color: #e5e5e5; } .miss { color: #f87171; }
+  .link { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .25s ease-out forwards; }
+  .pulse, .spark { transform-box: fill-box; transform-origin: center; }
+  .pulse { animation: pulse .6s ease-out forwards; }
+  .spark { animation: spark .5s ease-out forwards; }
+  #verdict.headshot { animation: slam .35s cubic-bezier(.2, 1.6, .4, 1); }
+  #verdict.close { animation: rise .25s ease-out; }
+  #stage.kick { animation: kick .3s ease-out; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pulse { from { transform: scale(1); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+  @keyframes spark { from { transform: scale(.2); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+  @keyframes slam { from { transform: scale(2.2); opacity: 0; } }
+  @keyframes rise { from { transform: translateY(.5em); opacity: 0; } }
+  @keyframes kick { 20% { transform: translate(-6px, 4px); } 45% { transform: translate(5px, -3px); } 70% { transform: translate(-2px, 1px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .link { animation: none; stroke-dashoffset: 0; } .pulse, .spark { display: none; }
+    #verdict.headshot, #verdict.close, #stage.kick { animation: none; }
+  }
+  #about { margin: 0; padding: 0 .75rem .75rem; color: #999; font-size: .8rem; }
+  button { font: inherit; padding: .4rem 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <header><span id="round"></span><span id="total"></span></header>
+  <div id="stage">
+    <video id="lead" playsinline preload="auto"></video>
+    <video id="reveal" playsinline preload="auto" hidden></video>
+    <svg viewBox="0 0 1280 720" id="marks"></svg>
+    <div id="callout"></div>
+    <div id="verdict"></div>
+  </div>
+  <footer><span id="message" role="status"></span><span><button id="replay">Replay</button> <button id="next">Start</button></span></footer>
+  <p id="about">Not affiliated with Valve.</p>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const [stage, lead, reveal, marks, message, next, replay] = ["stage", "lead", "reveal", "marks", "message", "next", "replay"].map($);
+const ROUNDS = 10;
+const request = async (path, options) => {
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response;
+};
+const clip = async (path) => URL.createObjectURL(await (await request(path)).blob());
+const seen = new Set(JSON.parse(localStorage.getItem("seen") ?? "[]"));
+let pool, puzzles = [], upcoming = new Map();
+let index = -1, total = 0, guess = null, phase = "start";
+
+// Clips this player hasn't had yet come first.
+async function deal() {
+  pool ??= await (await request("/api/rounds")).json();
+  const shuffled = pool.map((puzzle) => ({ puzzle, order: Math.random() + (seen.has(puzzle.id) ? 1 : 0) })).sort((a, b) => a.order - b.order);
+  if (shuffled.slice(0, ROUNDS).every(({ order }) => order >= 1)) seen.clear();
+  puzzles = shuffled.slice(0, ROUNDS).map(({ puzzle }) => puzzle);
+  index = -1; total = 0;
+}
+function leadFor({ id }) {
+  if (!upcoming.has(id)) {
+    const loading = clip(`/media/${id}.mp4`);
+    loading.catch(() => upcoming.delete(id));
+    upcoming.set(id, loading);
+  }
+  return upcoming.get(id);
+}
+
+const cross = ({ x, y, colour }) =>
+  `<g stroke="${colour}" stroke-width="3" fill="none"><path d="M${x * 1280 - 14} ${y * 720}h10m8 0h10M${x * 1280} ${y * 720 - 14}v10m0 8v10"/></g>`;
+const ring = ({ x, y }) => `<circle cx="${x * 1280}" cy="${y * 720}" r="14" stroke="#4ade80" stroke-width="3" fill="none"/>`;
+const TIERS = [
+  { name: "headshot", label: "Headshot!", below: 1.25 },
+  { name: "close", label: "So close", below: 4 },
+  { name: "near", label: "Not quite", below: 10 },
+  { name: "miss", label: "Missed", below: Infinity },
+];
+const link = ({ from, to }) =>
+  `<line class="link" pathLength="1" x1="${from.x * 1280}" y1="${from.y * 720}" x2="${to.x * 1280}" y2="${to.y * 720}" stroke="#fff" stroke-width="2" opacity=".8"/>`;
+const pulse = ({ x, y, colour }) => `<circle class="pulse" cx="${x * 1280}" cy="${y * 720}" r="14" stroke="${colour}" stroke-width="3" fill="none"/>`;
+const sparks = ({ x, y }) => {
+  const lines = Array.from({ length: 12 }, (_, i) => {
+    const [c, s] = [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)];
+    return `M${x * 1280 + c * 34} ${y * 720 + s * 34}L${x * 1280 + c * 78} ${y * 720 + s * 78}`;
+  });
+  return `<path class="spark" d="${lines.join("")}" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>`;
+};
+
+let audio;
+function tone({ from, to = from, at = 0, length, volume, type = "sine" }) {
+  const [osc, gain, start] = [audio.createOscillator(), audio.createGain(), audio.currentTime + at];
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, start);
+  osc.frequency.exponentialRampToValueAtTime(to, start + length);
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(start); osc.stop(start + length);
+}
+const headshotSound = request("/sounds/headshot.wav")
+  .then((response) => response.arrayBuffer())
+  .then((data) => new OfflineAudioContext(2, 1, 44100).decodeAudioData(data));
+headshotSound.catch(console.error);
+async function playHeadshot() {
+  const source = audio.createBufferSource();
+  source.buffer = await headshotSound;
+  source.connect(audio.destination);
+  source.start();
+}
+const SOUNDS = {
+  headshot: playHeadshot,
+  close: () => { tone({ from: 660, length: 0.12, volume: 0.15 }); tone({ from: 880, at: 0.09, length: 0.2, volume: 0.15 }); },
+  near: () => tone({ from: 330, length: 0.18, volume: 0.15 }),
+  miss: () => tone({ from: 190, to: 80, length: 0.3, volume: 0.22, type: "triangle" }),
+};
+
+function showResult({ tier, answer }) {
+  const { name, label } = tier;
+  marks.innerHTML = link({ from: guess, to: answer }) + cross({ ...guess, colour: "#fff" }) + ring(answer)
+    + (name === "headshot" ? pulse({ ...answer, colour: "#fbbf24" }) + sparks(answer) : name === "close" ? pulse({ ...answer, colour: "#4ade80" }) : "");
+  $("verdict").textContent = label; $("verdict").className = name;
+  stage.classList.toggle("kick", name === "headshot");
+  audio ??= new AudioContext();
+  audio.resume();
+  SOUNDS[name]();
+}
+function clearResult() {
+  marks.innerHTML = ""; $("verdict").textContent = ""; $("verdict").className = ""; stage.classList.remove("kick");
+}
+
+function setPhase(value) {
+  phase = value;
+  stage.classList.toggle("aim", value === "aim");
+  next.disabled = value === "loading" || value === "watch" || (value === "aim" && !guess) || value === "reveal";
+  next.textContent = { start: "Start", loading: "Loading", watch: "Lock in", aim: "Lock in", reveal: "Next", scored: index === puzzles.length - 1 ? "Finish" : "Next", done: "Play again" }[value];
+  replay.disabled = !["aim", "scored"].includes(value);
+}
+
+async function play(video) {
+  video.currentTime = 0;
+  try { await video.play(); } catch (error) {
+    if (error.name !== "NotAllowedError") throw error;
+    // Some phones only allow sound straight after a tap.
+    video.muted = true;
+    await video.play();
+  }
+}
+
+// Runs one step, and lets the player retry it if the connection drops.
+async function attempt({ step, retry }) {
+  try { await step(); } catch (error) {
+    console.error(error);
+    message.textContent = "Couldn't load. Check your connection and try again.";
+    setPhase(retry);
+  }
+}
+
+async function load() {
+  const before = phase;
+  setPhase("loading");
+  await attempt({ retry: before, step: async () => {
+    if (before === "start" || before === "done") await deal();
+    const puzzle = puzzles[index + 1];
+    const source = await leadFor(puzzle);
+    index += 1; guess = null; clearResult(); message.textContent = "";
+    $("callout").textContent = `Enemy: ${puzzle.place}`;
+    $("round").textContent = `${puzzle.map} · ${index + 1} of ${puzzles.length}`;
+    $("total").textContent = `${total.toLocaleString()} points`;
+    for (const video of [lead, reveal]) if (video.src) URL.revokeObjectURL(video.src);
+    reveal.removeAttribute("src");
+    lead.src = source; upcoming.delete(puzzle.id);
+    lead.hidden = false; reveal.hidden = true;
+    setPhase("watch");
+    await play(lead);
+    if (puzzles[index + 1]) leadFor(puzzles[index + 1]);
+  } });
+}
+
+lead.onended = () => {
+  if (phase !== "watch") return;
+  message.textContent = "Where would you shoot?";
+  setPhase("aim");
+};
+reveal.onended = () => setPhase("scored");
+
+async function lockIn() {
+  setPhase("loading");
+  audio ??= new AudioContext();
+  audio.resume();
+  await attempt({ retry: "aim", step: async () => {
+    const puzzle = puzzles[index];
+    const result = await (await request("/api/guess", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: puzzle.id, ...guess }),
+    })).json();
+    const { degrees, points, answer } = result;
+    const loading = clip(result.reveal);
+    const tier = TIERS.find(({ below }) => degrees < below);
+    setPhase("reveal");
+    showResult({ tier, answer });
+    message.textContent = `${degrees.toFixed(1)}° off · ${points} points`;
+    const [source] = await Promise.all([loading, new Promise((resolve) => setTimeout(resolve, 1200))]).catch((error) => { clearResult(); throw error; });
+    total += points;
+    seen.add(puzzle.id); localStorage.setItem("seen", JSON.stringify([...seen]));
+    $("total").textContent = `${total.toLocaleString()} points`;
+    clearResult(); reveal.src = source; reveal.hidden = false; lead.hidden = true;
+    await play(reveal);
+  } });
+}
+
+function advance() {
+  if (next.disabled) return;
+  if (phase === "aim") return lockIn();
+  if (phase === "scored" && index === puzzles.length - 1) {
+    $("callout").textContent = "";
+    message.textContent = `You scored ${total.toLocaleString()} of ${(puzzles.length * 1000).toLocaleString()}`;
+    return setPhase("done");
+  }
+  return load();
+}
+
+next.onclick = advance;
+replay.onclick = async () => {
+  if (phase === "scored") { setPhase("reveal"); return play(reveal); }
+  marks.innerHTML = ""; setPhase("watch");
+  await play(lead);
+  lead.addEventListener("ended", () => { if (guess) marks.innerHTML = cross({ ...guess, colour: "#fff" }); }, { once: true });
+};
+stage.onpointerdown = (event) => {
+  if (phase !== "aim") return;
+  const box = stage.getBoundingClientRect();
+  guess = { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
+  marks.innerHTML = cross({ ...guess, colour: "#fff" });
+  setPhase("aim");
+};
+addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLButtonElement) return;
+  if (event.key === " " || event.key === "Enter") { event.preventDefault(); advance(); }
+  if (event.key.toLowerCase() === "r" && !replay.disabled) replay.click();
+});
+setPhase("start");
+message.textContent = "A clip pauses just before an enemy appears. Click where you'd shoot to hit their head, allowing for your reaction time.";
+</script>
+</body>
+</html>

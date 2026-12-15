@@ -1,0 +1,11 @@
+# Raw demos and working files contain other players' names and Steam IDs.
+/demos/
+/out/
+# Local prototype.
+/game/
+/scripts/package_clips.py
+node_modules/
+.wrangler/
+.env.local
+.DS_Store
+__pycache__/

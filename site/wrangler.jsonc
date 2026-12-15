@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "preaim",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "preaim.stupidtech.net", "custom_domain": true }],
+  "assets": { "directory": "public", "run_worker_first": ["/api/*"] },
+  "observability": { "enabled": true }
+}

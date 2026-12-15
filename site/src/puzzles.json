@@ -1,0 +1,282 @@
+[
+  {
+    "id": "307d5e47d7d82927",
+    "map": "Cache",
+    "place": "A Main",
+    "x": 0.18286,
+    "y": 0.61131,
+    "reveal": "edad38f08ef4ba5733961bda1dce13c2"
+  },
+  {
+    "id": "5f52aa2141a32d7a",
+    "map": "Cache",
+    "place": "Catwalk",
+    "x": 0.39746,
+    "y": 0.24325,
+    "reveal": "b389bf074f1acaf114ea492afd95a3ba"
+  },
+  {
+    "id": "46b9048bae2c4da4",
+    "map": "Cache",
+    "place": "Forklift",
+    "x": 0.63267,
+    "y": 0.49148,
+    "reveal": "d8c92198a16ef1c7be4a936855a79bb0"
+  },
+  {
+    "id": "e49a1cc6394a98fa",
+    "map": "Cache",
+    "place": "Quad",
+    "x": 0.58483,
+    "y": 0.49231,
+    "reveal": "9b2956061ce0b942ecd42416df4a9ac7"
+  },
+  {
+    "id": "35f14ee1c2df0c5e",
+    "map": "Cache",
+    "place": "A Stairs",
+    "x": 0.4471,
+    "y": 0.4997,
+    "reveal": "041b6c26f9bccd007bd1512c7738aa49"
+  },
+  {
+    "id": "39057eec711d66f7",
+    "map": "Nuke",
+    "place": "Outside",
+    "x": 0.50628,
+    "y": 0.56289,
+    "reveal": "0a9119ee16a458ea36a7dfc6021dad5e"
+  },
+  {
+    "id": "f02f63d7085b9106",
+    "map": "Nuke",
+    "place": "Squeaky",
+    "x": 0.78321,
+    "y": 0.50966,
+    "reveal": "1e299b7e02d630ceceb8e0424fd6a834"
+  },
+  {
+    "id": "e026283abfa7d1ec",
+    "map": "Nuke",
+    "place": "Mini",
+    "x": 0.49712,
+    "y": 0.47242,
+    "reveal": "7093afda35b4a8dc6a7cf9536c78117a"
+  },
+  {
+    "id": "85bf0c7280fb0e30",
+    "map": "Anubis",
+    "place": "Ruins",
+    "x": 0.5147,
+    "y": 0.45499,
+    "reveal": "d4320360c0813a818877420f83eda9f8"
+  },
+  {
+    "id": "1c5b60900b12ed1f",
+    "map": "Anubis",
+    "place": "Bombsite B",
+    "x": 0.63976,
+    "y": 0.51723,
+    "reveal": "5cf61726811575167ee3da7d0dd33b4b"
+  },
+  {
+    "id": "86985de7004cb483",
+    "map": "Anubis",
+    "place": "Bombsite A",
+    "x": 0.59894,
+    "y": 0.5095,
+    "reveal": "36f5963e748cbf92ceae82cdf2c34b1a"
+  },
+  {
+    "id": "3bba637b7d34949b",
+    "map": "Dust II",
+    "place": "Mid Doors",
+    "x": 0.59085,
+    "y": 0.47239,
+    "reveal": "4188a60486f82c71e9695cc8d9ca7dd3"
+  },
+  {
+    "id": "e4bd198b916cf04d",
+    "map": "Cache",
+    "place": "Checkers",
+    "x": 0.4733,
+    "y": 0.38041,
+    "reveal": "d5666aab7eccc2619d53d3b76a33de2a"
+  },
+  {
+    "id": "e4e4e6821063e2af",
+    "map": "Cache",
+    "place": "Mid",
+    "x": 0.49882,
+    "y": 0.55486,
+    "reveal": "c1b482fb073cb972a895bb249b1792a8"
+  },
+  {
+    "id": "b0e5c89535213a9c",
+    "map": "Cache",
+    "place": "Checkers",
+    "x": 0.46332,
+    "y": 0.51501,
+    "reveal": "09d5317a350a5510c301f13d4db2c146"
+  },
+  {
+    "id": "196695aed229b408",
+    "map": "Nuke",
+    "place": "Bombsite A",
+    "x": 0.35552,
+    "y": 0.51909,
+    "reveal": "6fe3cb6a4436bf7c7ab4ee17eb70ace6"
+  },
+  {
+    "id": "35bfbd86ee908050",
+    "map": "Nuke",
+    "place": "Lobby",
+    "x": 0.47142,
+    "y": 0.49849,
+    "reveal": "bb17dfb9d93940833dc47bb35cd53e1c"
+  },
+  {
+    "id": "e73126d3a687de22",
+    "map": "Nuke",
+    "place": "Hut",
+    "x": 0.73681,
+    "y": 0.44122,
+    "reveal": "039fb47e160819a99a7470848fb1a326"
+  },
+  {
+    "id": "1438363c79d19e50",
+    "map": "Nuke",
+    "place": "Locker Room",
+    "x": 0.28258,
+    "y": 0.46436,
+    "reveal": "2db2cf4b9a454cd61dc4b5f77b67d3af"
+  },
+  {
+    "id": "a74cf2e64d10782c",
+    "map": "Dust II",
+    "place": "Mid Doors",
+    "x": 0.53856,
+    "y": 0.50629,
+    "reveal": "b125cb3e927cadb3455f9da1b3cb73ca"
+  },
+  {
+    "id": "18d47adcbea5cf89",
+    "map": "Dust II",
+    "place": "Middle",
+    "x": 0.47679,
+    "y": 0.53016,
+    "reveal": "573cd76dac524c5bfe5310730e49bb0e"
+  },
+  {
+    "id": "93175826f0e57772",
+    "map": "Dust II",
+    "place": "Bombsite B",
+    "x": 0.5997,
+    "y": 0.48946,
+    "reveal": "77d84c66f2d3a80e313c0c9ca83ee043"
+  },
+  {
+    "id": "474a5362955ce0a7",
+    "map": "Anubis",
+    "place": "Middle",
+    "x": 0.48821,
+    "y": 0.49699,
+    "reveal": "c543890a5600c05f2bd95c8450e33e43"
+  },
+  {
+    "id": "0fedda0d644b370a",
+    "map": "Anubis",
+    "place": "Main",
+    "x": 0.43883,
+    "y": 0.49888,
+    "reveal": "0834b1f7f0faab679c63ef055261e7d5"
+  },
+  {
+    "id": "ec78da8c7bca8cb1",
+    "map": "Anubis",
+    "place": "Bombsite B",
+    "x": 0.4607,
+    "y": 0.50477,
+    "reveal": "4ead7b93f5811b0784db90d45a41843d"
+  },
+  {
+    "id": "7151ce41565c96f3",
+    "map": "Anubis",
+    "place": "Bombsite B",
+    "x": 0.46566,
+    "y": 0.45372,
+    "reveal": "8cfbfe4215ea0f16cfb7cdbd51edba4a"
+  },
+  {
+    "id": "19238046910c0bb6",
+    "map": "Anubis",
+    "place": "Bombsite B",
+    "x": 0.47491,
+    "y": 0.42714,
+    "reveal": "7bb100b7e4127df435d6cbc60fc0f70d"
+  },
+  {
+    "id": "7d2e9adc063c930a",
+    "map": "Anubis",
+    "place": "Middle",
+    "x": 0.51501,
+    "y": 0.5049,
+    "reveal": "d9b01b34492fdae5b2718866975803c4"
+  },
+  {
+    "id": "92cc6cf2d85f377d",
+    "map": "Anubis",
+    "place": "Back of B",
+    "x": 0.32701,
+    "y": 0.46075,
+    "reveal": "3395a5148b3ee9a831dd395a97597d09"
+  },
+  {
+    "id": "8718f37288bc511b",
+    "map": "Anubis",
+    "place": "Bombsite B",
+    "x": 0.47623,
+    "y": 0.49585,
+    "reveal": "06bde2fa871f94f18b96b766a2584a47"
+  },
+  {
+    "id": "de3b50b621c6464f",
+    "map": "Anubis",
+    "place": "Bombsite B",
+    "x": 0.42677,
+    "y": 0.51481,
+    "reveal": "799cd09d3d39c669cafbdf968982fdc1"
+  },
+  {
+    "id": "f1b7bb26773bde32",
+    "map": "Anubis",
+    "place": "Bridge",
+    "x": 0.52901,
+    "y": 0.52093,
+    "reveal": "91af70ee98be8fbd896e5232bb410950"
+  },
+  {
+    "id": "06ed23864fc39b06",
+    "map": "Dust II",
+    "place": "Outside Long",
+    "x": 0.44312,
+    "y": 0.47869,
+    "reveal": "d22ec5cf260bf6eca4943f1ae54bd890"
+  },
+  {
+    "id": "0d375585cfb0e322",
+    "map": "Dust II",
+    "place": "Catwalk",
+    "x": 0.48748,
+    "y": 0.45665,
+    "reveal": "dcc67c4d5fbf29ca06b83548d2fec213"
+  },
+  {
+    "id": "4de070a69ed70cfa",
+    "map": "Dust II",
+    "place": "Bombsite B",
+    "x": 0.25047,
+    "y": 0.40103,
+    "reveal": "632e94620cd976ef39fe65c4db8cd083"
+  }
+]
